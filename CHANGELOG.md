@@ -25,6 +25,15 @@ semver. The legacy ids `kinetic-nexus-1` and `nexus` remain accepted as aliases.
   Vite `define`), so the dashboard built into a package always shows that package's version, and a
   test pins the two together.
 
+- **The demo's Security page shows its sign-in policy and network card instead of "undefined" and
+  a spinner.** It read "A dashboard session lasts undefined seconds" and "locks sign-in from that
+  source for undefined seconds", because the demo answered GET /admin/auth/status with an old shape
+  that had no policy figures; and its Network egress card never left "Loading…", because the
+  demo's GET /admin/settings/ssrf used old field names the card could not read. Both answers now
+  carry the routes' fields (the shipped defaults: a 12-hour session, 5 failed attempts, a 15-minute
+  lockout, public addresses only). The page itself now words a missing policy figure neutrally
+  ("the configured time") instead of printing "undefined".
+
 ### Security
 
 - **The gateway's production dependencies are clear of every advisory `npm audit` reported.**

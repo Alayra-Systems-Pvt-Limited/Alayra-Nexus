@@ -197,6 +197,10 @@ describe('demo responder — response shapes', () => {
     ['/admin/users',            ['users', 'roles']],
     ['/admin/audit',            ['entries']],
     ['/admin/notifications',    ['notifications', 'unreadCount']],
+    // Missing these once put "lasts undefined seconds" on the Security page.
+    ['/admin/auth/status',      ['twoFactorEnabled', 'enrolmentPending', 'recoveryCodesRemaining', 'sessionTtlSeconds', 'maxLoginAttempts', 'lockoutSeconds']],
+    // The Security page's Network egress card counts both lists; the old shape had neither.
+    ['/admin/settings/ssrf',    ['allowPrivate', 'allowList', 'envAllowList']],
   ];
 
   it.each(REQUIRED)('%s carries the fields its page reads', (path, fields) => {

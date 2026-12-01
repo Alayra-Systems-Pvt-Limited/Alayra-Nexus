@@ -182,8 +182,20 @@ export function demoRespond<T>(method: string, path: string): T {
       return { user: { id: DEMO_IDENTITY.userId, name: DEMO_IDENTITY.name, email: 'demo@example.invalid', role: 'viewer' }, role: 'viewer' } as T;
     case '/admin/me/sessions':
       return { sessions: [] } as T;
+    // Field for field what GET /admin/auth/status sends (auth.routes.ts). This once returned an
+    // older shape with no policy figures, and the Security page read "lasts undefined seconds".
+    // The figures are the shipped defaults (adminAuth.service.ts, .env.example): a 12-hour session,
+    // 5 failed attempts, a 15-minute lockout.
     case '/admin/auth/status':
-      return { totpEnabled: false, recoveryCodesRemaining: 0 } as T;
+      return {
+        twoFactorEnabled:       false,
+        enrolmentPending:       false,
+        recoveryCodesRemaining: 0,
+        hasAccount:             true,
+        sessionTtlSeconds:      43_200,
+        maxLoginAttempts:       5,
+        lockoutSeconds:         900,
+      } as T;
 
     // Configuration surfaces. The demo shows the shipped defaults rather than a operator's tuning,
     // which is both more representative and avoids implying a setting we did not capture.
@@ -191,7 +203,9 @@ export function demoRespond<T>(method: string, path: string): T {
     case '/admin/settings/notifications': return { channels: [] } as T;
     case '/admin/settings/compliance':  return { auditRetentionDays: 90, usageRetentionDays: 90, anonymize: false } as T;
     case '/admin/settings/guardrails':  return { enabled: false, rules: [] } as T;
-    case '/admin/settings/ssrf':        return { allowPrivateHosts: false, allowlist: [] } as T;
+    // getSsrfConfig's shape (ssrf.service.ts). It was `{ allowPrivateHosts, allowlist }`, and the
+    // Security page's Network egress card read `allowList.length` from it and never rendered.
+    case '/admin/settings/ssrf':        return { allowPrivate: false, allowList: [], envAllowList: [] } as T;
     case '/admin/branding':             return { companyName: null, logoDataUri: null } as T;
     // Must match GatewayConfig exactly. It did not, once: this returned `{publicUrl, source}`,
     // Connect read `data.baseUrl.replace(…)`, and the resulting TypeError killed the render

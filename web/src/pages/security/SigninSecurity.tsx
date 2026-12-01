@@ -13,10 +13,22 @@ import s from '../pages.module.css';
 // Every mutating call here is owner-only on the server, so a viewer session is met with a plain
 // "read-only" message rather than a raw 403.
 
-function humanDuration(secs: number): string {
+/**
+ * "12 hours", "15 minutes", "90 seconds" — or null when there is no usable figure.
+ *
+ * Null, not a guess: the policy lines below fall back to neutral wording rather than printing
+ * "undefined seconds", which is what a response without these fields once put on the page.
+ */
+function humanDuration(secs: number | null | undefined): string | null {
+  if (typeof secs !== 'number' || !Number.isFinite(secs) || secs <= 0) return null;
   if (secs % 3600 === 0) { const h = secs / 3600; return `${h} hour${h === 1 ? '' : 's'}`; }
   if (secs % 60 === 0)   { const m = secs / 60;   return `${m} minute${m === 1 ? '' : 's'}`; }
-  return `${secs} seconds`;
+  return `${secs} second${secs === 1 ? '' : 's'}`;
+}
+
+/** A positive whole number of attempts, or null. */
+function attemptCount(n: number | null | undefined): number | null {
+  return typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : null;
 }
 
 // Warn that recovery codes are running low once this few remain, so an operator regenerates before
@@ -188,12 +200,23 @@ export function SigninSecurity() {
       </Card>
 
       <Card heading="Sign-in policy" class={s.section}>
-        <ul class={s.factList}>
-          <li>A dashboard session lasts <b>{humanDuration(data.sessionTtlSeconds)}</b> before you sign in again.</li>
-          <li><b>{data.maxLoginAttempts}</b> failed attempts locks sign-in from that source for <b>{humanDuration(data.lockoutSeconds)}</b>.</li>
-        </ul>
+        <SigninPolicy ttl={humanDuration(data.sessionTtlSeconds)} attempts={attemptCount(data.maxLoginAttempts)} lockout={humanDuration(data.lockoutSeconds)} />
         <p class={s.setHint}>These are set where the gateway is deployed and are shown here for reference.</p>
       </Card>
     </>
+  );
+}
+
+// Each figure is shown when the gateway reports it and replaced by neutral wording when it does
+// not, so a missing field reads as "the configured time" instead of "undefined seconds".
+function SigninPolicy({ ttl, attempts, lockout }: { ttl: string | null; attempts: number | null; lockout: string | null }) {
+  const lockFor = lockout ? <b>{lockout}</b> : 'the configured time';
+  return (
+    <ul class={s.factList}>
+      <li>A dashboard session lasts {ttl ? <b>{ttl}</b> : 'the configured time'} before you sign in again.</li>
+      {attempts
+        ? <li><b>{attempts}</b> failed attempts locks sign-in from that source for {lockFor}.</li>
+        : <li>Repeated failed attempts lock sign-in from that source for {lockFor}.</li>}
+    </ul>
   );
 }
