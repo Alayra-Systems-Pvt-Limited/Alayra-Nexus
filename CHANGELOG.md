@@ -34,6 +34,14 @@ semver. The legacy ids `kinetic-nexus-1` and `nexus` remain accepted as aliases.
   lockout, public addresses only). The page itself now words a missing policy figure neutrally
   ("the configured time") instead of printing "undefined".
 
+- **The static demo reads as current instead of as July 2026.** Its dataset is a photograph of a
+  real gateway taken on 25 July, and it was served with that day's times: Health said "sampled
+  10830188s ago" and every chart's dates ended on 25 July. The demo now re-dates the photograph to
+  the moment it is viewed. Times move and nothing else does: instants by the exact time since the
+  capture, chart days by whole calendar days so the series end today, and every count, total and
+  cost is served as captured (a test walks the whole dataset to prove it). The demo's backup file
+  names now match the dates beside them.
+
 ### Security
 
 - **The gateway's production dependencies are clear of every advisory `npm audit` reported.**

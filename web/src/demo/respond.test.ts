@@ -8,9 +8,17 @@
  * or at http://www.apache.org/licenses/LICENSE-2.0
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { demoRespond, DemoReadOnlyError, DemoUnhandledError } from './respond';
+import { captureMoment, demoClock, redate } from './clock';
 import dataset from './dataset.json';
+
+// Every answer is re-dated to the moment of the call (./clock.ts), so the clock is held still here:
+// two calls then see the same "now", and an expected value can be re-dated to match exactly.
+const NOW = Date.parse('2026-12-01T09:30:00.000Z');
+const atNow = <V>(value: V): V => redate(value, demoClock(captureMoment(dataset), NOW));
+beforeEach(() => { vi.spyOn(Date, 'now').mockReturnValue(NOW); });
+afterEach(() => { vi.restoreAllMocks(); });
 
 describe('demo responder — reads', () => {
   // Every path the dashboard actually requests. If a page is added that fetches something new, this
@@ -57,20 +65,20 @@ describe('demo responder — reads', () => {
   it('selects the analytics window from the query string', () => {
     for (const period of ['today', '7d', '30d', '90d'] as const) {
       const res = demoRespond<unknown>('GET', `/admin/analytics/overview?period=${period}`);
-      expect(res).toEqual(dataset.analytics[period]);
+      expect(res).toEqual(atNow(dataset.analytics[period]));
     }
   });
 
   it('falls back to a sane window when the period is missing or nonsense', () => {
-    expect(demoRespond('GET', '/admin/analytics/overview')).toEqual(dataset.analytics['30d']);
-    expect(demoRespond('GET', '/admin/analytics/overview?period=fortnight')).toEqual(dataset.analytics['30d']);
+    expect(demoRespond('GET', '/admin/analytics/overview')).toEqual(atNow(dataset.analytics['30d']));
+    expect(demoRespond('GET', '/admin/analytics/overview?period=fortnight')).toEqual(atNow(dataset.analytics['30d']));
   });
 
   it('serves per-team stats for every team and window', () => {
     for (const team of dataset.teams) {
       for (const period of ['today', '7d', '30d', '90d']) {
         const res = demoRespond<unknown>('GET', `/admin/teams/${team.id}/stats?period=${period}`);
-        expect(res).toEqual((dataset.teamStats as Record<string, unknown>)[`${team.id}:${period}`]);
+        expect(res).toEqual(atNow((dataset.teamStats as Record<string, unknown>)[`${team.id}:${period}`]));
       }
     }
   });
