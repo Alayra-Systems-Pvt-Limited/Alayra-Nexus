@@ -1,5 +1,9 @@
 import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
+// The gateway's own manifest, one directory up. Its version is the number the dashboard shows: the
+// dashboard is built into that package (prepack, the Docker builder stage) and ships inside it, so
+// the two can never disagree. A literal in the source did: it read 1.3.2 with the package at 1.8.6.
+import gatewayPackage from '../package.json' with { type: 'json' };
 
 // Where the static demo is published. GitHub Pages serves it under /<repo>/demo/, so it is the one
 // build NOT mounted at a site root — both the asset base and the router's mount point move. A fork
@@ -23,6 +27,12 @@ export default defineConfig(({ mode }) => {
     // would break them there.
     base: DEMO ? DEMO_BASE : '/',
     plugins: [preact()],
+
+    // Replaced at build time (and in tests, which run through this config), so the bundle carries
+    // the version as a plain string and reads nothing at run time. Declared in src/vite-env.d.ts.
+    define: {
+      __NEXUS_VERSION__: JSON.stringify(gatewayPackage.version),
+    },
 
     // Dev only: the built app is served by the gateway itself, so /admin is same-origin in
     // production. During `vite dev` it runs on its own port, so proxy the admin API to the local

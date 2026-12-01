@@ -42,6 +42,27 @@ describe('Security — sign-in', () => {
     expect(screen.getByText(/15 minutes/)).toBeInTheDocument(); // lockout window
   });
 
+  // The demo once answered without these fields and the page read "lasts undefined seconds". A
+  // response missing them now gets neutral wording, never the word "undefined" or an empty figure.
+  it('words the sign-in policy neutrally when the figures are missing', async () => {
+    const { sessionTtlSeconds: _t, maxLoginAttempts: _m, lockoutSeconds: _l, ...bare } = AUTH_OFF;
+    route({ auth: bare });
+    render(<Security />);
+    const policy = await screen.findByText(/a dashboard session lasts/i);
+    const list = policy.closest('ul')!;
+    expect(list).toHaveTextContent('A dashboard session lasts the configured time before you sign in again.');
+    expect(list).toHaveTextContent('Repeated failed attempts lock sign-in from that source for the configured time.');
+    expect(list.textContent).not.toMatch(/undefined|NaN|null/);
+  });
+
+  it('shows each policy figure the gateway does report, and words only the missing one neutrally', async () => {
+    route({ auth: { ...AUTH_OFF, lockoutSeconds: undefined } });
+    render(<Security />);
+    const list = (await screen.findByText(/a dashboard session lasts/i)).closest('ul')!;
+    expect(list).toHaveTextContent('A dashboard session lasts 12 hours before you sign in again.');
+    expect(list).toHaveTextContent('5 failed attempts locks sign-in from that source for the configured time.');
+  });
+
   it('walks enrolment through to the one-time recovery codes', async () => {
     post.mockImplementation((p: string) => {
       if (p === '/admin/auth/totp/enrol')   return Promise.resolve({ secret: 'ABC123SECRET', otpauthUri: 'otpauth://totp/x' });

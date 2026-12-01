@@ -23,6 +23,10 @@
 // time an aggregate changes, and a demo that shows numbers the gateway would never produce is worse
 // than no demo. Here the demo is, by construction, a photograph of a real gateway.
 //
+// The demo serves that photograph re-dated to the moment it is viewed (web/src/demo/clock.ts):
+// times move, values never do. So a capture should be taken right after seeding. Traffic the seed
+// never covered (from the seed's anchor up to the capture) stays in the photograph as empty days.
+//
 // Services are called directly rather than over HTTP so no session token is needed — this reads a
 // database, it never authenticates.
 
