@@ -10,6 +10,10 @@ import s from './shell.module.css';
 const PRODUCT_NAME  = 'Alayra Nexus';
 const VENDOR_SUFFIX = 'by Alayra Systems';
 
+// The version of the gateway this dashboard was built with, injected from the root package.json at
+// build time (vite.config.ts). Never a literal: one sat here at 1.3.2 while the package moved on.
+export const GATEWAY_VERSION = __NEXUS_VERSION__;
+
 function NavLink({ section, activeId }: { section: Section; activeId?: string }) {
   const Icon = section.icon;
   return (
@@ -59,7 +63,7 @@ export function Sidebar({ open = false }: { open?: boolean }) {
       </nav>
 
       <div class={s.navSpacer} />
-      <div class={s.navFoot}>{PRODUCT_NAME}™ · v1.3.2</div>
+      <div class={s.navFoot}>{PRODUCT_NAME}™ · v{GATEWAY_VERSION}</div>
     </aside>
   );
 }

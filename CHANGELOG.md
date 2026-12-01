@@ -19,6 +19,12 @@ semver. The legacy ids `kinetic-nexus-1` and `nexus` remain accepted as aliases.
   same range in the root package.json, and compiles cleanly against ioredis 6.0.0 and 6.1.0. The
   package smoke still checks with `skipLibCheck` off, so Nexus's own declarations stay checked.
 
+- **The dashboard shows the version of the gateway it ships in.** The sidebar footer read
+  "v1.3.2" in every release from 1.4.0 to 1.8.6, because the number was typed into the component
+  and last updated by hand for 1.3.2. It now comes from the root package.json at build time (a
+  Vite `define`), so the dashboard built into a package always shows that package's version, and a
+  test pins the two together.
+
 ### Security
 
 - **The gateway's production dependencies are clear of every advisory `npm audit` reported.**
